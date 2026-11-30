@@ -52,7 +52,8 @@ export default defineConfig({
       testIgnore: [
         /auth\.setup\.spec\.ts/,
         /Wishlist\.spec\.ts/,
-        /Address\.spec\.ts/
+        /Address\.spec\.ts/,
+        /Checkout\.spec\.ts/
       ],
       use: desktopChrome
     },
@@ -73,6 +74,16 @@ export default defineConfig({
         storageState: authFile
       }
     },
+    {
+      name: 'Checkout Chrome',
+      testMatch: /Checkout\.spec\.ts/,
+      dependencies: ['auth-setup'],
+      use: {
+        ...desktopChrome,
+        storageState: authFile
+      }
+    },
+
   ],
 
 });
