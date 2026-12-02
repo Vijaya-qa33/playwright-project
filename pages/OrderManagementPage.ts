@@ -131,7 +131,7 @@ export class OrderManagementPage {
   }
 
   async filterOrdersByYear(
-    year: '2024' | '2025' | '2026'
+    year: string
   ): Promise<void> {
     await this.timeFilter.selectOption(`year-${year}`);
     await this.timeFilterForm.evaluate(form => {
@@ -143,6 +143,23 @@ export class OrderManagementPage {
       { timeout: 30000 }
     );
     await this.yourOrdersHeading.waitFor({ state: 'visible' });
+  }
+
+  async getAvailableOrderYears(): Promise<string[]> {
+    const filterValues = await this.timeFilter.locator('option').evaluateAll(
+      options => options
+        .map(option => option.getAttribute('value'))
+        .filter((value): value is string =>
+          value !== null && /^year-\d{4}$/.test(value)
+        )
+    );
+    const years = filterValues.map(value => value.slice('year-'.length));
+
+    if (years.length === 0) {
+      throw new Error('Amazon did not expose any year filters on Your Orders.');
+    }
+
+    return years;
   }
 
   async searchOrders(query: string): Promise<void> {
