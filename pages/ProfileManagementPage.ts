@@ -26,6 +26,24 @@ export class ProfileManagementPage {
   readonly preferredDepartmentSelect: Locator;
   readonly preferredDepartmentButton: Locator;
   readonly departmentOptions: Locator;
+  readonly heightAndWeightHeading: Locator;
+readonly ageGroupHeading: Locator;
+readonly departmentPreferencesHeading: Locator;
+
+readonly surveyAddButton: Locator;
+readonly surveyEditButton: Locator;
+readonly surveyClearButton: Locator;
+readonly surveySaveButton: Locator;
+
+readonly womenTab: Locator;
+readonly menTab: Locator;
+
+readonly heightLabel: Locator;
+readonly weightLabel: Locator;
+
+readonly heightWeightModal: Locator;
+readonly ageGroupModal: Locator;
+readonly fitAttributesModal: Locator;
 
   profileHubUrl: string | null = null;
 
@@ -114,6 +132,61 @@ export class ProfileManagementPage {
     this.departmentOptions = page.getByRole('option')
       .or(page.getByRole('menuitemradio'))
       .or(page.getByRole('radio'));
+      this.heightAndWeightHeading = page
+  .getByText(/^height and weight$/i)
+  .first();
+
+this.ageGroupHeading = page
+  .getByText(/^age group$/i)
+  .first();
+
+this.departmentPreferencesHeading = page
+  .getByText(/^department preferences$/i)
+  .first();
+
+this.surveyAddButton = page
+  .getByRole('button', { name: /^add$/i })
+  .first();
+
+this.surveyEditButton = page
+  .getByRole('button', { name: /^edit$/i })
+  .first();
+
+this.surveyClearButton = page
+  .getByRole('button', { name: /^clear$/i })
+  .first();
+
+this.surveySaveButton = page
+  .getByRole('button', { name: /^save$/i })
+  .last();
+
+this.womenTab = page
+  .getByText(/^women'?s$/i)
+  .first();
+
+this.menTab = page
+  .getByText(/^men'?s$/i)
+  .first();
+
+this.heightLabel = page
+  .getByText(/height:/i)
+  .first();
+
+this.weightLabel = page
+  .getByText(/weight:/i)
+  .first();
+
+this.heightWeightModal = page
+  .getByText(/what's your current height and weight/i)
+  .first();
+
+this.ageGroupModal = page
+  .getByText(/what is your age group/i)
+  .first();
+
+this.fitAttributesModal = page
+  .getByText(/how would you describe your/i)
+  .first();
   }
 
   async hoverAccountLists(): Promise<void> {
@@ -635,4 +708,67 @@ export class ProfileManagementPage {
 
     console.log(`Selected preferred department: ${selectedDepartment}`);
   }
+  async expandHeightAndWeight(): Promise<void> {
+  await this.heightAndWeightHeading.click();
+}
+
+async expandAgeGroup(): Promise<void> {
+  await this.ageGroupHeading.click();
+}
+
+async openHeightWeightPopup(): Promise<void> {
+  await this.expandHeightAndWeight();
+
+  if (await this.surveyAddButton.isVisible()) {
+    await this.surveyAddButton.click();
+  } else {
+    await this.surveyEditButton.click();
+  }
+
+  await this.heightWeightModal.waitFor({
+    state: 'visible'
+  });
+}
+
+async openAgeGroupPopup(): Promise<void> {
+  await this.expandAgeGroup();
+
+  if (await this.surveyAddButton.isVisible()) {
+    await this.surveyAddButton.click();
+  } else {
+    await this.surveyEditButton.click();
+  }
+
+  await this.ageGroupModal.waitFor({
+    state: 'visible'
+  });
+}
+
+async openWomenPreferencePopup(): Promise<void> {
+  await this.womenTab.click();
+
+  await this.surveyAddButton.click();
+
+  await this.fitAttributesModal.waitFor({
+    state: 'visible'
+  });
+}
+
+async openMenPreferencePopup(): Promise<void> {
+  await this.menTab.click();
+
+  await this.surveyAddButton.click();
+
+  await this.fitAttributesModal.waitFor({
+    state: 'visible'
+  });
+}
+
+async getVisibleAgeGroupOptions(): Promise<string[]> {
+  return (
+    await this.page.locator('[role="radio"]').allInnerTexts()
+  )
+    .map(text => text.trim())
+    .filter(Boolean);
+}
 }

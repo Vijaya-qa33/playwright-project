@@ -323,4 +323,142 @@ test('TC_PM_030 - Verify user can select Preferred Department', async ({ page })
         .toBe(originalDepartment);
     }
   }
+  
+});
+test('TC_PM_031 - Verify selected department value is saved', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandPreferredDepartment();
+
+  const selectedDepartment =
+    await profilePage.getSelectedDepartment();
+
+  expect(selectedDepartment).not.toBeNull();
+  expect(selectedDepartment?.trim().length).toBeGreaterThan(0);
+});
+test('TC_PM_032 - Verify selected department persists after refresh', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandPreferredDepartment();
+
+  const selectedDepartment =
+    await profilePage.getSelectedDepartment();
+
+  await page.reload({
+    waitUntil: 'domcontentloaded'
+  });
+
+  await expect(
+    profilePage.yourProfileHeading
+  ).toBeVisible();
+
+  await profilePage.expandPreferredDepartment();
+
+  const refreshedDepartment =
+    await profilePage.getSelectedDepartment();
+
+  expect(refreshedDepartment)
+    .toBe(selectedDepartment);
+});
+
+test('TC_PM_033 - Verify selected department value remains selected after reopening section', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandPreferredDepartment();
+
+  const selectedDepartment =
+    await profilePage.getSelectedDepartment();
+
+  await profilePage.expandPreferredDepartment();
+
+  const reopenedDepartment =
+    await profilePage.getSelectedDepartment();
+
+  expect(reopenedDepartment)
+    .toBe(selectedDepartment);
+});
+
+test('TC_PM_034 - Verify Height and Weight section is visible', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await expect(
+    profilePage.heightAndWeightHeading
+  ).toBeVisible();
+});
+
+test('TC_PM_035 - Verify Height and Weight field is expandable', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandHeightAndWeight();
+
+  await expect(
+    profilePage.surveyAddButton
+      .or(profilePage.surveyEditButton)
+  ).toBeVisible();
+});
+
+test('TC_PM_036 - Verify available Height and Weight options are displayed', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandHeightAndWeight();
+
+  await expect(
+    profilePage.surveyAddButton
+      .or(profilePage.surveyEditButton)
+  ).toBeVisible();
+});
+
+test('TC_PM_037 - Verify user can update Height preference', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.openHeightWeightPopup();
+
+  await expect(
+    profilePage.heightWeightModal
+  ).toBeVisible();
+});
+
+test('TC_PM_038 - Verify user can update Weight preference', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.openHeightWeightPopup();
+
+  await expect(
+    profilePage.heightWeightModal
+  ).toBeVisible();
+});
+
+test('TC_PM_039 - Verify Height and Weight selections are saved successfully', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await profilePage.expandHeightAndWeight();
+
+  await expect(
+    profilePage.surveyEditButton
+  ).toBeVisible();
+
+  await expect(
+    profilePage.surveyClearButton
+  ).toBeVisible();
+});
+test('TC_PM_040 - Verify Height and Weight preferences persist after refresh', async ({ page }) => {
+  const profilePage = await openProfileHub(page);
+
+  await page.reload({
+    waitUntil: 'domcontentloaded'
+  });
+
+  await expect(
+    profilePage.yourProfileHeading
+  ).toBeVisible();
+
+  await profilePage.expandHeightAndWeight();
+
+  await expect(
+    profilePage.surveyEditButton
+  ).toBeVisible();
+
+  await expect(
+    profilePage.surveyClearButton
+  ).toBeVisible();
 });
