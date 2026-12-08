@@ -8,6 +8,7 @@ export class CartPage {
     readonly activeCart: Locator;
     readonly cartItems: Locator;
     readonly deleteButtons: Locator;
+    readonly proceedToBuyButton: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -26,6 +27,9 @@ export class CartPage {
         this.deleteButtons = page.locator(
             '#sc-active-cart input[data-action="delete-active"]'
         );
+        this.proceedToBuyButton = page.locator(
+    'input[name="proceedToRetailCheckout"], #sc-buy-box-ptc-button input'
+).first();
     }
 
     // Get cart count
@@ -143,6 +147,25 @@ export class CartPage {
             timeout: 30000
         });
     }
+    async proceedToBuy() {
+    await this.proceedToBuyButton.click();
+}
+
+getItemImage(item: Locator): Locator {
+    return item.locator('img.sc-product-image').first();
+}
+getSaveForLaterControl(item: Locator): Locator {
+    return item.locator(
+        'input[value*="Save"], a:has-text("Save"), span:has-text("Save")'
+    ).first();
+}
+async moveToSaveForLater(item: Locator) {
+
+    const saveButton = this.getSaveForLaterControl(item);
+
+    await saveButton.click();
+
+}
 
     // Get product names
     async getProductNames(): Promise<string[]> {

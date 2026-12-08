@@ -454,4 +454,225 @@ test.describe('Amazon - Cart Module', () => {
             ).toBeVisible();
         }
     });
+    test('TC_CART_029 - Verify Proceed to Buy button is displayed when cart has products', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    await expect(
+        cartPage.proceedToBuyButton
+    ).toBeVisible();
+
 });
+// TC_CART_030
+test('TC_CART_030 - Verify user can proceed to checkout from cart', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    await cartPage.proceedToBuy();
+
+    await expect(page)
+        .toHaveURL(/checkout|address|buy/i);
+
+});
+// TC_CART_031
+test('TC_CART_031 - Verify product image is displayed in the cart', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    await expect(
+        cartPage.getItemImage(item)
+    ).toBeVisible();
+
+});
+// TC_CART_032
+// TC_CART_032
+test('TC_CART_032 - Verify product image source is available', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    const imageSource = await cartPage
+        .getItemImage(item)
+        .getAttribute('src');
+
+    expect(imageSource).toBeTruthy();
+
+});
+// TC_CART_033
+test('TC_CART_033 - Debug Save For Later controls', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    const itemText = await item.innerText();
+
+    console.log(itemText);
+
+});
+// TC_CART_033
+test('TC_CART_033 - Verify Save for Later option is displayed', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    const saveOption = cartPage.getSaveForLaterControl(item);
+
+    console.log(
+        'Save For Later Count:',
+        await saveOption.count()
+    );
+
+    expect(
+        await saveOption.count()
+    ).toBeGreaterThan(0);
+
+});
+// TC_CART_034
+// TC_CART_034
+test('TC_CART_034 - Verify delivery information is displayed for cart items', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    await expect(
+        page.getByText(/delivery|eligible|arrives/i).first()
+    ).toBeVisible();
+
+});
+// TC_CART_035
+test('TC_CART_035 - Verify cart item contains delivery information', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    await expect(
+        item.getByText(
+            /delivery|arrives|eligible|free delivery/i
+        ).first()
+    ).toBeVisible();
+
+});
+// TC_CART_036
+test('TC_CART_036 - Verify cart badge count matches actual cart items', async ({ page }) => {
+
+    await addMultipleProducts(page);
+
+    const cartPage = await openCart(page);
+
+    const badgeCount = await cartPage.getCartCount();
+
+    const itemCount = await cartPage.cartItems.count();
+
+    expect(badgeCount).toBe(itemCount);
+
+});
+// TC_CART_037
+test('TC_CART_037 - Verify cart page remains functional after browser refresh', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    await page.reload({
+        waitUntil: 'domcontentloaded'
+    });
+
+    await expect(
+        cartPage.cartItems.first()
+    ).toBeVisible();
+
+    await expect(
+        cartPage.cartCount
+    ).toBeVisible();
+
+});
+// TC_CART_038
+test('TC_CART_038 - Verify cart product links are valid', async ({ page }) => {
+
+    await addMultipleProducts(page);
+
+    const cartPage = await openCart(page);
+
+    const productLinks = cartPage.cartItems.locator(
+        'a.sc-product-title'
+    );
+
+    const count = await productLinks.count();
+
+    expect(count).toBeGreaterThan(0);
+
+    for (let i = 0; i < count; i++) {
+
+        const href = await productLinks
+            .nth(i)
+            .getAttribute('href');
+
+        expect(href).toBeTruthy();
+
+        expect(href).toContain('/');
+
+    }
+
+});
+// TC_CART_039
+test('TC_CART_039 - Verify cart item price remains unchanged after page refresh', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    const cartPage = await openCart(page);
+
+    const item = await getFirstItem(page);
+
+    const beforePrice = await cartPage.readPrice(
+        cartPage.getItemPrice(item)
+    );
+
+    await page.reload({
+        waitUntil: 'domcontentloaded'
+    });
+
+    const afterItem = await getFirstItem(page);
+
+    const afterPrice = await cartPage.readPrice(
+        cartPage.getItemPrice(afterItem)
+    );
+
+    expect(afterPrice).toBe(beforePrice);
+
+});
+// TC_CART_040
+test('TC_CART_040 - Verify cart page title is displayed correctly', async ({ page }) => {
+
+    await addProduct(page, 'iPhone 16');
+
+    await openCart(page);
+
+    await expect(page).toHaveTitle(
+        /amazon.*shopping cart|shopping cart/i
+    );
+
+});
+});
+
+
