@@ -27,13 +27,13 @@ export class ReturnsRefundsPage {
   readonly returnHistoryLink: Locator;
   readonly returnReferenceText: Locator;
   readonly pageBody: Locator;
+  readonly pickupAddressSection: Locator;
 
   constructor(page: Page) {
     this.page = page;
-    this.ordersHeading = page.getByRole('heading', {
-      name: 'Your Orders',
-      exact: true
-    });
+    this.ordersHeading = page.locator('h1').filter({
+  hasText: 'Your Orders'
+});
     this.orderCards = page.locator('.order-card');
     this.yearFilter = page.locator('#time-filter');
     this.yearFilterForm = page.locator('form.js-time-filter-form');
@@ -103,15 +103,26 @@ export class ReturnsRefundsPage {
       /(?:return|rma).{0,35}(?:reference|authorization|request|id|number)/i
     ).filter({ visible: true }).first();
     this.pageBody = page.locator('body');
+    this.pickupAddressSection = page.getByText(
+  /pickup address|address for pickup|pickup location/i
+).first();
   }
 
-  async openOrdersPage(): Promise<void> {
-    await this.page.goto(ORDERS_URL, {
+ async openOrdersPage(): Promise<void> {
+  await this.page.goto(
+    'https://www.amazon.in/gp/css/order-history?ref_=nav_orders_first',
+    {
       waitUntil: 'domcontentloaded',
       timeout: 60000
-    });
-    await this.ordersHeading.waitFor({ state: 'visible' });
-  }
+    }
+  );
+
+  await this.ordersHeading.waitFor({
+    state: 'visible',
+    timeout: 30000
+  });
+}
+
 
   async getAvailableOrderYears(): Promise<string[]> {
     if (!(await this.yearFilter.isVisible())) {
@@ -557,4 +568,7 @@ export class ReturnsRefundsPage {
     );
     return true;
   }
+  async isPickupAddressVisible(): Promise<boolean> {
+  return this.pickupAddressSection.isVisible();
+}
 }

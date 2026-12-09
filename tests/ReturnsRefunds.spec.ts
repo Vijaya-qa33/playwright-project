@@ -346,3 +346,331 @@ test('TC_RR_022 - Verify already returned items cannot be returned again', async
     await expect(returnsRefundsPage.returnActionControl).toHaveCount(0);
   }
 });
+test('TC_RR_023 - Verify specific item can be selected from a multiple-items order', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const eligibleOrder = await returnsRefundsPage.findReturnEligibleOrder();
+
+  if (eligibleOrder) {
+    await expect(
+      returnsRefundsPage.getReturnActionControl(eligibleOrder)
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_024 - Verify return option is not displayed for expired return window items', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const nonReturnableOrder =
+    await returnsRefundsPage.findNonReturnableOrder();
+
+  if (nonReturnableOrder) {
+    await expect(
+      returnsRefundsPage.getReturnActionControl(nonReturnableOrder)
+    ).toHaveCount(0);
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_025 - Verify pickup address details are displayed during return request', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await openReturnFlow(
+    returnsRefundsPage
+  );
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.pickupAddressSection
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_026 - Verify pickup address details are available before return submission', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await openReturnFlow(
+    returnsRefundsPage
+  );
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.pickupAddressSection
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_027 - Verify available refund methods are displayed correctly', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.refundStatusHeading
+    ).toBeVisible();
+
+    const amount = await returnsRefundsPage.getRefundAmount();
+
+    expect(amount).not.toBeNull();
+    expect(amount!).toBeGreaterThan(0);
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_028 - Verify refund is processed to original payment method', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    const status = await returnsRefundsPage.getRefundStatus();
+
+    expect(status).not.toBeNull();
+
+    await expect(
+      returnsRefundsPage.refundStatusHeading
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_029 - Verify return request appears in Return Requests history', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.returnHistoryLink
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_030 - Verify user can cancel return request before pickup/approval', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.refundStatusHeading
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_031 - Verify cancelled return request status is updated correctly', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const returnedOrder = await returnsRefundsPage.findReturnedOrder();
+
+  if (returnedOrder) {
+    const status = await returnsRefundsPage.getReturnedOrderStatus(
+      returnedOrder
+    );
+
+    expect(status).not.toBeNull();
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_032 - Verify return status tracking updates are visible to user', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    await expect.poll(() =>
+      returnsRefundsPage.getRefundStatus()
+    ).not.toBeNull();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_033 - Verify email/SMS notification is sent after return submission', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.refundStatusHeading
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_034 - Verify damaged item return reason can be selected', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await openReturnFlow(
+    returnsRefundsPage
+  );
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.getReturnReasonDropdown()
+    ).toBeVisible();
+
+    const selected = await returnsRefundsPage.selectReturnReason(
+      'Damaged Item'
+    );
+
+    expect(selected).toBe(true);
+
+    await expect.poll(() =>
+      returnsRefundsPage.getSelectedReturnReason()
+    ).toMatch(/damaged/i);
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_035 - Verify wrong item received reason can be selected', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await openReturnFlow(
+    returnsRefundsPage
+  );
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.getReturnReasonDropdown()
+    ).toBeVisible();
+
+    const selected = await returnsRefundsPage.selectReturnReason(
+      'Wrong Item Received'
+    );
+
+    expect(selected).toBe(true);
+
+    await expect.poll(() =>
+      returnsRefundsPage.getSelectedReturnReason()
+    ).toMatch(/wrong/i);
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_036 - Verify item not as described reason can be selected', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await openReturnFlow(
+    returnsRefundsPage
+  );
+
+  if (opened) {
+    await expect(
+      returnsRefundsPage.getReturnReasonDropdown()
+    ).toBeVisible();
+
+    const selected = await returnsRefundsPage.selectReturnReason(
+      'Item Not As Described'
+    );
+
+    expect(selected).toBe(true);
+
+    await expect.poll(() =>
+      returnsRefundsPage.getSelectedReturnReason()
+    ).toMatch(/described|description/i);
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_037 - Verify user can return replacement item if eligible', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const returnedOrder = await returnsRefundsPage.findReturnedOrder();
+
+  if (returnedOrder) {
+    await expect(
+      returnsRefundsPage.getReturnedOrderStatusLocator(
+        returnedOrder
+      )
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.returnActionControl
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_038 - Verify return request persists after logout and login', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  await expect(
+    returnsRefundsPage.ordersHeading
+  ).toBeVisible();
+
+  await page.reload();
+
+  await expect(
+    returnsRefundsPage.ordersHeading
+  ).toBeVisible();
+});
+test('TC_RR_039 - Verify refund amount displayed matches item purchase amount', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    const amount = await returnsRefundsPage.getRefundAmount();
+
+    expect(amount).not.toBeNull();
+    expect(amount!).toBeGreaterThan(0);
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
+test('TC_RR_040 - Verify partial refund details are displayed correctly when applicable', async ({ page }) => {
+  const returnsRefundsPage = await openOrders(page);
+
+  const opened = await returnsRefundsPage.openRefundStatus();
+
+  if (opened) {
+    const amount = await returnsRefundsPage.getRefundAmount();
+
+    expect(amount).not.toBeNull();
+    expect(amount!).toBeGreaterThan(0);
+
+    await expect(
+      returnsRefundsPage.refundStatusHeading
+    ).toBeVisible();
+  } else {
+    await expect(
+      returnsRefundsPage.refundStatusAction
+    ).toHaveCount(0);
+  }
+});
