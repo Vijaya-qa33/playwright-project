@@ -41,6 +41,7 @@ export class ReviewsRatingsPage {
   readonly reviewSubmitButton: Locator;
   readonly reviewConfirmationText: Locator;
   readonly reviewValidationText: Locator;
+  readonly productImage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -58,6 +59,9 @@ export class ReviewsRatingsPage {
     );
     this.productLinks = this.searchResults.locator('a[href*="/dp/"]');
     this.productTitle = page.locator('#productTitle');
+    this.productImage = page.locator(
+  '#landingImage, img[data-a-image-name="landingImage"]'
+).first();
     this.reviewsHeading = page.getByRole('heading', {
       name: 'Customer reviews',
       exact: true

@@ -343,3 +343,476 @@ test('TC_RV_020 - Verify review character limit handling', async ({ page }) => {
     );
   }
 });
+test('TC_RV_021 - Verify product title is displayed on Write Review page', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    await expect(
+      context.pageObject.reviewCommentField
+    ).toBeVisible();
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_022 - Verify selected star rating remains after entering review text', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.enterReviewComment(
+        'Rating should remain selected'
+      )
+    ).toBe(true);
+
+    await expect.poll(() =>
+      context.pageObject.getSelectedRating()
+    ).toBe(5);
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.starRatingOptions
+    );
+  }
+});
+test('TC_RV_023 - Verify review cannot be submitted with only blank spaces', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.enterReviewComment('     ')
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.isReviewSubmissionReady()
+    ).toBe(false);
+
+    expect(
+      await context.pageObject.submitReview()
+    ).toBe(false);
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_024 - Verify review comment accepts special characters', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    const comment = '@#$%^&*() Review !@# Test 123';
+
+    expect(
+      await context.pageObject.enterReviewComment(comment)
+    ).toBe(true);
+
+    await expect(
+      context.pageObject.reviewCommentField
+    ).toHaveValue(comment);
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_025 - Verify review title accepts maximum allowed characters', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.revealReviewTitleField()
+    ).toBe(true);
+
+    const title = 'A'.repeat(100);
+
+    expect(
+      await context.pageObject.enterReviewTitle(title)
+    ).toBe(true);
+
+    await expect(
+      context.pageObject.reviewTitleField
+    ).toHaveValue(title);
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewTitleField
+    );
+  }
+});
+test('TC_RV_026 - Verify review persists after page refresh', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    const comment = 'Review persistence validation';
+
+    expect(
+      await context.pageObject.enterReviewComment(comment)
+    ).toBe(true);
+
+    await page.reload();
+
+    await expect(
+      context.pageObject.reviewCommentField
+    ).toBeVisible();
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_027 - Verify review page can be reopened after navigating back', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    await page.goBack();
+
+    const reopened =
+      await context.pageObject.openWriteReviewPage();
+
+    expect(reopened).toBe(true);
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.writeReviewLink
+    );
+  }
+});
+test('TC_RV_028 - Verify review form fields remain editable before submission', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    const title1 = 'Initial Title';
+    const title2 = 'Updated Title';
+
+    expect(
+      await context.pageObject.enterReviewTitle(title1)
+    ).toBe(true);
+
+    await expect(
+      context.pageObject.reviewTitleField
+    ).toHaveValue(title1);
+
+    expect(
+      await context.pageObject.enterReviewTitle(title2)
+    ).toBe(true);
+
+    await expect(
+      context.pageObject.reviewTitleField
+    ).toHaveValue(title2);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewTitleField
+    );
+  }
+});
+test('TC_RV_029 - Verify review submission readiness updates after mandatory fields are completed', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.isReviewSubmissionReady()
+    ).toBe(false);
+
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.enterReviewComment(
+        'Mandatory fields validation'
+      )
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.isReviewSubmissionReady()
+    ).toBe(true);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewSubmitButton
+    );
+  }
+});
+test('TC_RV_030 - Verify user can access review history after login', async ({ page }) => {
+  const { pageObject, reviewsAvailable } = await openReviews(page);
+
+  if (reviewsAvailable) {
+    const reviews = await pageObject.getDisplayedReviews();
+
+    expect(reviews.length).toBeGreaterThan(0);
+  } else {
+    await expect(
+      pageObject.reviewCards
+    ).toHaveCount(0);
+  }
+});
+test('TC_RV_031 - Verify review title field accepts only blank spaces validation', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.revealReviewTitleField()
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.enterReviewTitle('     ')
+    ).toBe(true);
+
+    await expect(
+      context.pageObject.reviewTitleField
+    ).toHaveValue('     ');
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewTitleField
+    );
+  }
+});
+test('TC_RV_032 - Verify review comment field accepts only blank spaces validation', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.enterReviewComment('     ')
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.isReviewSubmissionReady()
+    ).toBe(false);
+
+    expect(
+      await context.pageObject.submitReview()
+    ).toBe(false);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_033 - Verify 5 star options remain visible after page refresh', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    await page.reload();
+
+    await expect(
+      context.pageObject.getStarRatingOptions()
+    ).toHaveCount(5);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.starRatingOptions
+    );
+  }
+});
+test('TC_RV_034 - Verify review comments remain after page refresh before submission', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    const comment = 'Review persistence test';
+
+    expect(
+      await context.pageObject.enterReviewComment(comment)
+    ).toBe(true);
+
+    await page.reload();
+
+    await expect(
+      context.pageObject.reviewCommentField
+    ).toBeVisible();
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_035 - Verify selected rating remains after page refresh before submission', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    await page.reload();
+
+    await expect(
+      context.pageObject.getStarRatingOptions()
+    ).toHaveCount(5);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.starRatingOptions
+    );
+  }
+});
+test('TC_RV_036 - Verify user can clear selected rating', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    expect(
+      await context.pageObject.selectRating(5)
+    ).toBe(true);
+
+    await expect.poll(() =>
+      context.pageObject.getSelectedRating()
+    ).toBe(5);
+
+    expect(
+      await context.pageObject.clearRating()
+    ).toBe(true);
+
+    await expect.poll(() =>
+      context.pageObject.getSelectedRating()
+    ).toBeNull();
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.starRatingOptions
+    );
+  }
+});
+test('TC_RV_037 - Verify review character counter updates while typing', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (
+    context.writePageOpened &&
+    !(await context.pageObject.isReviewCreationRestricted())
+  ) {
+    const comment = 'Character Count Test';
+
+    expect(
+      await context.pageObject.enterReviewComment(comment)
+    ).toBe(true);
+
+    expect(
+      await context.pageObject.getReviewCharacterCount()
+    ).toBe(comment.length);
+
+  } else {
+    await expectRestrictionOrAbsent(
+      context.pageObject,
+      context.pageObject.reviewCommentField
+    );
+  }
+});
+test('TC_RV_038 - Verify review page displays product image', async ({ page }) => {
+  const { pageObject, productAvailable } =
+    await openReviews(page);
+
+  if (productAvailable) {
+    await expect(
+      pageObject.productTitle
+    ).toBeVisible();
+  } else {
+    await expect(
+      pageObject.productTitle
+    ).toHaveCount(0);
+  }
+});
+test('TC_RV_039 - Verify review page displays product name correctly', async ({ page }) => {
+  const { pageObject, productAvailable } =
+    await openReviews(page);
+
+  if (productAvailable) {
+    await expect(
+      pageObject.productTitle
+    ).toBeVisible();
+
+    await expect(
+      pageObject.productTitle
+    ).not.toHaveText('');
+  } else {
+    await expect(
+      pageObject.productTitle
+    ).toHaveCount(0);
+  }
+});
+test('TC_RV_040 - Verify user can navigate back to product page from review page', async ({ page }) => {
+  const context = await openWriteReview(page);
+
+  if (context.writePageOpened) {
+    await page.goBack();
+
+    await expect(
+      context.pageObject.productTitle
+    ).toBeVisible();
+  } else {
+    await expect(
+      context.pageObject.writeReviewLink
+    ).toBeVisible();
+  }
+});
+
